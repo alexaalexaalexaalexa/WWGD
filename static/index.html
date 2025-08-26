@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@435&family=Viaoda+Libre&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+    <title>WWGD</title>
+  </head>
+  <body>
+    <h1>What Would Greg Do?</h1>
+    <h3>Type to talk to Greg!</h3>
+    <div id="chat"></div>
+    <div class="controls">
+      <input id="input" placeholder="You: " autocomplete="off" />
+      <button id="send">Send</button>
+    </div>
+
+    <script>
+      const chat = document.getElementById('chat');
+      const input = document.getElementById('input');
+      const send  = document.getElementById('send');
+
+      function addBubble(text, who) {
+        const row = document.createElement('div');
+        row.className = `row ${who}`;
+        const b = document.createElement('div');
+        b.className = `bubble ${who}`;
+        b.textContent = text;
+        row.appendChild(b);
+        chat.appendChild(row);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      async function getGreg() {
+        const res = await fetch('/api/random');
+        const data = await res.json();
+        if (data.line) addBubble(data.line, 'greg');
+        else addBubble('Error fetching line.', 'greg');
+      }
+
+      function onSend() {
+        const text = input.value.trim();
+        if (!text) return;
+        addBubble(text, 'you');
+        input.value = '';
+        if (text.toLowerCase() === 'bye') {
+          addBubble('Bye! (refresh to chat again)', 'greg');
+          input.disabled = true; send.disabled = true;
+        } else {
+          getGreg();
+        }
+      }
+
+      send.addEventListener('click', onSend);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') onSend(); });
+    </script>
+  </body>
+</html>
